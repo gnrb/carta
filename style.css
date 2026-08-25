@@ -1,0 +1,533 @@
+/* =========================================================
+   PARA VALE — hoja de estilos
+   Paleta: crema / papel cálido / acentos discretos
+   ========================================================= */
+
+:root {
+  /* --- color --- */
+  --bg: #f2ead9;
+  --bg-vignette: #e9dfc7;
+  --paper: #fffaf1;
+  --paper-edge: #efe4cf;
+  --ink: #3a3229;
+  --ink-soft: #7a6f5f;
+  --ink-faint: #a89c86;
+
+  --envelope: #ecdfc2;
+  --envelope-shade: #ddccA4;
+  --envelope-deep: #cdb989;
+  --envelope-inside: #cdb586;
+
+  --accent-yellow: #cf9f3f;
+  --accent-blue: #7c93a8;
+  --accent-lilac: #9c87a5;
+
+  --shadow-soft: rgba(58, 45, 24, 0.16);
+  --shadow-strong: rgba(50, 38, 20, 0.30);
+
+  /* --- tipografía --- */
+  --font-body: "EB Garamond", Georgia, serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Parisienne", cursive;
+
+  /* --- layout --- */
+  --envelope-w: 380px;
+  --envelope-h: 254px;
+  --letter-ratio: 1080 / 1527; /* proporción real de las fotos de la carta */
+}
+
+@media (max-width: 480px) {
+  :root {
+    --envelope-w: min(78vw, 340px);
+    --envelope-h: calc(min(78vw, 340px) * 0.668);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 50% 20%, var(--bg) 0%, var(--bg-vignette) 100%);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* subtle paper grain, reused on envelope & letter */
+.envelope-paper-texture,
+.envelope-flap-texture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.4  0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* =========================================================
+   STAGE
+   ========================================================= */
+
+.stage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* =========================================================
+   SOBRE
+   ========================================================= */
+
+.envelope-wrap {
+  position: relative;
+  width: var(--envelope-w);
+  height: var(--envelope-h);
+  perspective: 1600px;
+  transition: opacity 0.6s ease, transform 0.6s ease, visibility 0.6s;
+}
+
+.envelope-wrap.is-hidden {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.envelope {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  transform-style: preserve-3d;
+  transition: transform 1.05s cubic-bezier(0.65, 0, 0.35, 1);
+  transform: rotateY(0deg);
+  will-change: transform;
+}
+
+.envelope[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.envelope:not([disabled]):hover .envelope-face.envelope-front {
+  box-shadow: 0 18px 40px var(--shadow-strong), 0 4px 10px var(--shadow-soft);
+}
+
+.envelope-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 0 14px 32px var(--shadow-soft), 0 2px 6px var(--shadow-soft);
+}
+
+/* ---- frente ---- */
+.envelope-front {
+  background: linear-gradient(155deg, var(--envelope) 0%, var(--envelope-shade) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.envelope-front-flap-shadow {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 58%;
+  background: linear-gradient(to bottom, rgba(50, 38, 20, 0.10), transparent);
+  clip-path: polygon(0 0, 100% 0, 50% 96%);
+  pointer-events: none;
+}
+
+.envelope-title {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-script);
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  transform: translateY(6%);
+}
+
+/* ---- trasera ---- */
+.envelope-back {
+  background: linear-gradient(155deg, var(--envelope-shade) 0%, var(--envelope-deep) 100%);
+  transform: rotateY(180deg);
+}
+
+.envelope-back-body {
+  position: absolute;
+  inset: 0;
+}
+
+.envelope-back-seam {
+  position: absolute;
+  bottom: 0;
+  width: 55%;
+  height: 68%;
+  border-top: 1px solid rgba(58, 45, 24, 0.18);
+  opacity: 0.55;
+}
+
+.envelope-back-seam--left {
+  left: 0;
+  clip-path: polygon(0 100%, 100% 100%, 0 0);
+}
+
+.envelope-back-seam--right {
+  right: 0;
+  clip-path: polygon(0 100%, 100% 100%, 100% 0);
+}
+
+/* solapa triangular */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 62%;
+  background: linear-gradient(160deg, var(--envelope-deep) 0%, var(--envelope-shade) 100%);
+  clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+  transition: transform 0.75s cubic-bezier(0.45, 0, 0.2, 1);
+  box-shadow: 0 6px 14px var(--shadow-soft);
+  z-index: 3;
+}
+
+.envelope-flap[data-open="true"] {
+  transform: rotateX(-172deg);
+}
+
+/* =========================================================
+   CARTA — ranura y emergencia desde el sobre
+   ========================================================= */
+
+.letter-slot {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  perspective: 2000px;
+  pointer-events: none;
+}
+
+.letter {
+  position: relative;
+  margin: 0;
+  aspect-ratio: var(--letter-ratio);
+  /* desktop: el alto manda, ~40-50% de la altura visible */
+  height: min(48vh, 620px);
+  height: min(48dvh, 620px);
+  width: auto;
+  max-width: 92vw;
+  opacity: 0;
+  transform: translateY(6%) scale(0.82);
+  transition: transform 1s cubic-bezier(0.22, 0.9, 0.3, 1), opacity 0.7s ease;
+  transform-style: preserve-3d;
+}
+
+@media (max-width: 480px) {
+  .letter {
+    /* móvil: el ancho manda, ~85-90% del ancho disponible */
+    width: min(88vw, 420px);
+    height: auto;
+    max-height: 70vh;
+    max-height: 70dvh;
+    max-width: none;
+  }
+}
+
+.letter[data-emerged="true"] {
+  opacity: 1;
+  transform: translateY(-92%) scale(1);
+  pointer-events: auto;
+}
+
+/* cuando la carta ya es protagonista, se fija centrada y libre del sobre */
+.letter[data-settled="true"] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.5s ease;
+  z-index: 5;
+}
+
+.letter-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.5, 0.05, 0.15, 1);
+}
+
+.letter-inner[data-face="b"] {
+  transform: rotateY(180deg);
+}
+
+/* la cara es solo un contenedor de rotación: sin fondo, sin borde, sin padding */
+.letter-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.letter-face--b {
+  transform: rotateY(180deg);
+}
+
+/* la imagen ES la carta: la sombra vive directamente sobre ella */
+.letter-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 32px 64px var(--shadow-strong), 0 10px 22px var(--shadow-soft);
+}
+
+/* =========================================================
+   REPRODUCTOR
+   ========================================================= */
+
+.player {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 10;
+  max-width: min(280px, calc(100vw - 36px));
+  background: rgba(255, 250, 241, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(58, 45, 24, 0.10);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px var(--shadow-soft);
+  padding: 14px 16px;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.player[data-visible="false"] {
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  pointer-events: none;
+}
+
+.player-ask-text {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.player-ask-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.player-btn {
+  border: none;
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-family: var(--font-body);
+  letter-spacing: 0.02em;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.player-btn:active {
+  transform: scale(0.96);
+}
+
+.player-btn--primary {
+  background: var(--accent-blue);
+  color: #fffaf1;
+}
+
+.player-btn--ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid rgba(58, 45, 24, 0.18);
+}
+
+.player-meta {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+.player-song-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.player-song-artist {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 8px 0 10px;
+}
+
+.player-icon-btn {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ink-soft);
+  padding: 8px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.player-icon-btn-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+}
+
+.player-icon-btn--play {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-time {
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  min-width: 30px;
+}
+
+.player-progress-track {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.player-progress-track::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(58, 45, 24, 0.15);
+}
+
+.player-progress-fill {
+  position: absolute;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent-yellow);
+  width: 0%;
+}
+
+.player-progress-thumb {
+  position: absolute;
+  left: 0%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-yellow);
+  transform: translateX(-50%);
+  box-shadow: 0 1px 3px var(--shadow-soft);
+}
+
+.player-error {
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* =========================================================
+   RESPONSIVE — reposicionar el reproductor en móvil
+   ========================================================= */
+
+@media (max-width: 480px) {
+  .player {
+    right: 12px;
+    bottom: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+    max-width: none;
+  }
+
+  .letter-slot {
+    top: 4%;
+  }
+}
+
+/* =========================================================
+   MOVIMIENTO REDUCIDO
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope,
+  .envelope-flap,
+  .letter,
+  .letter-inner,
+  .envelope-wrap,
+  .player {
+    transition-duration: 0.01ms !important;
+  }
+}

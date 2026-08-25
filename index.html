@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<title>Para Vale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Parisienne&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Fondo cálido, sin elementos adicionales -->
+  <main class="stage" id="stage">
+
+    <!-- ===================== SOBRE ===================== -->
+    <section class="envelope-wrap" id="envelopeWrap" aria-label="Sobre cerrado, toca para abrir">
+      <button class="envelope" id="envelope" type="button" aria-label="Abrir sobre para Vale">
+
+        <!-- Cara frontal del sobre -->
+        <div class="envelope-face envelope-front">
+          <div class="envelope-paper-texture"></div>
+          <div class="envelope-front-flap-shadow"></div>
+          <span class="envelope-title">Para Vale</span>
+        </div>
+
+        <!-- Cara trasera del sobre (con solapa triangular) -->
+        <div class="envelope-face envelope-back">
+          <div class="envelope-paper-texture"></div>
+
+          <!-- Cuerpo trasero con líneas propias de un sobre -->
+          <div class="envelope-back-body">
+            <div class="envelope-back-seam envelope-back-seam--left"></div>
+            <div class="envelope-back-seam envelope-back-seam--right"></div>
+          </div>
+
+          <!-- Solapa triangular -->
+          <div class="envelope-flap" id="envelopeFlap">
+            <div class="envelope-flap-texture"></div>
+          </div>
+
+          <!-- La carta, guardada dentro, aparece por esta abertura -->
+          <div class="letter-slot" id="letterSlot">
+            <article class="letter" id="letter" aria-label="Carta para Vale">
+              <div class="letter-inner" id="letterInner">
+
+                <!-- Cara A -->
+                <div class="letter-face letter-face--a" id="letterFaceA">
+                  <img class="letter-photo" id="letterPhotoA" alt="Carta manuscrita para Vale — Cara A" />
+                </div>
+
+                <!-- Cara B -->
+                <div class="letter-face letter-face--b" id="letterFaceB">
+                  <img class="letter-photo" id="letterPhotoB" alt="Carta manuscrita para Vale — Cara B" />
+                </div>
+
+              </div>
+            </article>
+          </div>
+
+        </div>
+      </button>
+    </section>
+
+    <!-- ===================== REPRODUCTOR ===================== -->
+    <div class="player" id="player" data-state="ask">
+
+      <!-- Estado: pregunta inicial -->
+      <div class="player-ask" id="playerAsk">
+        <p class="player-ask-text">¿Quieres escucharla?</p>
+        <div class="player-ask-actions">
+          <button class="player-btn player-btn--primary" id="btnListen" type="button">Escuchar</button>
+          <button class="player-btn player-btn--ghost" id="btnSkip" type="button">Ahora no</button>
+        </div>
+      </div>
+
+      <!-- Estado: reproductor completo -->
+      <div class="player-full" id="playerFull" hidden>
+        <div class="player-meta">
+          <span class="player-song-title" id="playerSongTitle"></span>
+          <span class="player-song-artist" id="playerSongArtist"></span>
+        </div>
+
+        <div class="player-controls">
+          <button class="player-icon-btn" id="btnBack5" type="button" aria-label="Retroceder 5 segundos">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg>
+            <span class="player-icon-btn-label">5s</span>
+          </button>
+
+          <button class="player-icon-btn player-icon-btn--play" id="btnPlayPause" type="button" aria-label="Reproducir">
+            <svg id="iconPlay" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            <svg id="iconPause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+          </button>
+
+          <button class="player-icon-btn" id="btnFwd5" type="button" aria-label="Avanzar 5 segundos">
+            <span class="player-icon-btn-label">5s</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5V1l5 5-5 5V7a5 5 0 1 0 5 5h2a7 7 0 1 1-7-7z" fill="currentColor"/></svg>
+          </button>
+        </div>
+
+        <div class="player-progress-row">
+          <span class="player-time" id="timeCurrent">0:00</span>
+          <div class="player-progress-track" id="progressTrack">
+            <div class="player-progress-fill" id="progressFill"></div>
+            <div class="player-progress-thumb" id="progressThumb"></div>
+          </div>
+          <span class="player-time" id="timeDuration">0:00</span>
+        </div>
+
+        <p class="player-error" id="playerError" hidden>No se pudo cargar la canción.</p>
+      </div>
+    </div>
+
+    <audio id="audio" preload="none"></audio>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
