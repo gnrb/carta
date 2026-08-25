@@ -40,7 +40,10 @@ const LETTER_PAGE_B_IMAGE = "assets/carta-cara-b.jpg";
   const letterPhotoA = document.getElementById("letterPhotoA");
   const letterPhotoB = document.getElementById("letterPhotoB");
 
-  const player = document.getElementById("player");
+  const playerToggle = document.getElementById("playerToggle");
+  const playerPanel = document.getElementById("playerPanel");
+  const btnMinimize = document.getElementById("btnMinimize");
+
   const playerAsk = document.getElementById("playerAsk");
   const playerFull = document.getElementById("playerFull");
   const btnListen = document.getElementById("btnListen");
@@ -168,7 +171,7 @@ const LETTER_PAGE_B_IMAGE = "assets/carta-cara-b.jpg";
   });
 
   /* =========================================================
-     CARTA — voltear entre Cara A y Cara B
+     CARTA — voltear entre Cara A y Cara B (Zoom y gestos mejorados)
      ========================================================= */
 
   function flipLetter() {
@@ -192,8 +195,8 @@ const LETTER_PAGE_B_IMAGE = "assets/carta-cara-b.jpg";
 
   let touchStartX = 0;
   let touchStartY = 0;
-  let touchMoved = false;
   let suppressNextClick = false;
+  let multiTouch = false;
 
   function handleLetterClick() {
     if (suppressNextClick) {
@@ -204,21 +207,43 @@ const LETTER_PAGE_B_IMAGE = "assets/carta-cara-b.jpg";
   }
 
   function handleTouchStart(e) {
+    // Si hay más de un dedo en pantalla, se trata de pinch-to-zoom
+    if (e.touches.length > 1) {
+      multiTouch = true;
+      return;
+    }
+    multiTouch = false;
+    
     const t = e.changedTouches[0];
     touchStartX = t.clientX;
     touchStartY = t.clientY;
-    touchMoved = false;
   }
 
   function handleTouchEnd(e) {
+    // Si hubo pinch-to-zoom o gestos multi-touch, ignoramos este toque
+    if (multiTouch) {
+      suppressNextClick = true;
+      return;
+    }
+
     const t = e.changedTouches[0];
     const dx = t.clientX - touchStartX;
     const dy = t.clientY - touchStartY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    
+    // Obtenemos el nivel de zoom actual nativo (solo disponible en navegadores modernos)
+    const scale = window.visualViewport ? window.visualViewport.scale : 1;
 
-    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      touchMoved = true;
-      suppressNextClick = true;
-      flipLetter();
+    // Si el usuario movió el dedo (para hacer paneo o swipe)
+    if (distance > 15) {
+      suppressNextClick = true; // Previene que se dispare el tap accidentalmente
+      
+      // Solo consideramos el swipe horizontal si NO hay zoom aplicado
+      if (scale <= 1.05) {
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          flipLetter();
+        }
+      }
     }
   }
 
@@ -226,23 +251,29 @@ const LETTER_PAGE_B_IMAGE = "assets/carta-cara-b.jpg";
      REPRODUCTOR DE MÚSICA
      ========================================================= */
 
-  function showFullPlayer() {
-    playerAsk.hidden = true;
-    playerFull.hidden = false;
+  let isPlayerOpen = false;
+
+  function togglePlayer(forceOpen) {
+    if (typeof forceOpen === "boolean") {
+      isPlayerOpen = forceOpen;
+    } else {
+      isPlayerOpen = !isPlayerOpen;
+    }
+    playerPanel.hidden = !isPlayerOpen;
   }
 
-  function hidePlayerEntirely() {
-    player.setAttribute("data-visible", "false");
-  }
+  playerToggle.addEventListener("click", togglePlayer);
+  btnMinimize.addEventListener("click", () => togglePlayer(false));
+
+  btnSkip.addEventListener("click", function () {
+    togglePlayer(false);
+  });
 
   btnListen.addEventListener("click", function () {
     audio.src = SONG_SRC;
-    showFullPlayer();
+    playerAsk.hidden = true;
+    playerFull.hidden = false;
     attemptPlay();
-  });
-
-  btnSkip.addEventListener("click", function () {
-    hidePlayerEntirely();
   });
 
   function attemptPlay() {
